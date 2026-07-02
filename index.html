@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/vTtp75Py/bard-lyre.png">
+<link rel="manifest" href="manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grimorio del Menestrello - Collegio del Valore</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --oro-pallido: #b8963e;
+            --pergamena-viva: #fdfaf3;
+            --testo-nobile: #2c241e;
+            --viola-bardo: #4a235a;
+            --viola-chiaro: #6c3483;
+            --accento-seta: #e8dfcc;
+            --bronzo-valore: #a67c52;
+        }
+
+        body {
+            background-color: #9a8a7a;
+            font-family: 'EB Garamond', serif;
+            color: var(--testo-nobile);
+            margin: 0;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #spellbook {
+            background-color: var(--pergamena-viva);
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 40px;
+            border-radius: 2px;
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        #spellbook::before {
+            content: "";
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid var(--oro-pallido);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .avatar-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 2px solid var(--oro-pallido);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin: 0 auto 20px auto;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            color: var(--viola-bardo);
+            font-size: 1.8em;
+            margin: 0;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+
+        header p {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            text-align: center;
+            font-size: 1.3em;
+            color: var(--oro-pallido);
+            margin: 5px 0 20px 0;
+            letter-spacing: 1px;
+            font-weight: 400;
+        }
+
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 40px;
+            border: 1px solid var(--oro-pallido);
+            background: transparent;
+            font-family: 'EB Garamond', serif;
+            font-size: 1.1em;
+            color: var(--testo-nobile);
+            box-sizing: border-box;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(44, 36, 30, 0.5);
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--viola-bardo);
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(44, 36, 30, 0.5);
+        }
+
+        .search-bar .clear-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(44, 36, 30, 0.5);
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+        }
+
+        .search-bar .clear-btn.visible {
+            display: block;
+        }
+
+        .search-bar .clear-btn:hover {
+            color: var(--viola-bardo);
+        }
+
+        .level-header {
+            font-family: 'Cinzel Decorative', serif;
+            text-align: center;
+            font-size: 1.1em;
+            letter-spacing: 3px;
+            color: var(--testo-nobile);
+            margin: 40px 0 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .level-header:hover {
+            background-color: rgba(184, 150, 62, 0.1);
+        }
+
+        .level-header.college {
+            color: var(--viola-bardo);
+        }
+
+        .level-header::before, .level-header::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--oro-pallido), transparent);
+            margin: 0 15px;
+        }
+
+        .level-header.college::before, .level-header.college::after {
+            background: linear-gradient(to right, transparent, var(--viola-bardo), transparent);
+        }
+
+        .level-header .arrow {
+            font-size: 0.8em;
+            margin-right: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .level-header.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .spell-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .spell-card {
+            background-color: transparent;
+            border: 1px solid var(--accento-seta);
+            padding: 15px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            font-style: italic;
+            position: relative;
+            padding-right: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+        }
+
+        .spell-card:hover {
+            background-color: var(--pergamena-viva);
+            border-color: var(--oro-pallido);
+            box-shadow: 0 5px 15px rgba(184, 150, 62, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .spell-card.college {
+            color: var(--viola-bardo);
+            border-bottom: 2px solid var(--oro-pallido);
+        }
+
+        .check-mark {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--oro-pallido);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.5);
+            color: transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .check-mark:hover {
+            border-color: var(--viola-bardo);
+            background-color: rgba(184, 150, 62, 0.2);
+        }
+
+        .spell-card.saved .check-mark {
+            color: #2e7d32 !important;
+            border-color: #2e7d32;
+            background-color: #e8f5e9;
+        }
+
+        .level-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .level-content.collapsed {
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .level-section {
+            margin-bottom: 20px;
+        }
+
+        .filter-bar {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-toggle {
+            font-family: 'Cinzel', serif;
+            background: transparent;
+            border: 1px solid #c9a227;
+            padding: 10px 24px;
+            cursor: pointer;
+            color: #c9a227;
+            transition: 0.3s;
+            font-size: 0.85em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .btn-toggle:hover {
+            background: rgba(201, 162, 39, 0.1);
+        }
+
+        .btn-toggle.active {
+            background: #c9a227;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background-color: var(--pergamena-viva);
+            margin: 5% auto;
+            padding: 50px;
+            border: 1px solid var(--oro-pallido);
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 100px rgba(0,0,0,0.5);
+        }
+
+        #modalTitle {
+            font-family: 'Cinzel Decorative', serif;
+            color: var(--viola-bardo);
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #modalBody {
+            font-size: 1.25em;
+            line-height: 1.8;
+            text-align: justify;
+            color: #333;
+        }
+
+        #modalBody b {
+            color: var(--viola-bardo);
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 24px;
+            color: var(--oro-pallido);
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: var(--viola-bardo);
+        }
+
+        .save-btn {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            font-family: 'Cinzel Decorative', serif;
+            background: transparent;
+            border: 1px solid var(--oro-pallido);
+            cursor: pointer;
+            color: var(--viola-bardo);
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: var(--accento-seta);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            font-style: italic;
+            color: var(--testo-nobile);
+        }
+    </style>
+</head>
+<body>
+
+<div id="spellbook">
+    <div class="avatar-circle">
+        <img src="https://i.postimg.cc/vTtp75Py/bard-lyre.png" alt="Lira del Bardo">
+    </div>
+    <header>
+        <h1>Grimorio del Menestrello</h1>
+        <p>Collegio del Valore</p>
+    </header>
+    
+    <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Ricerca incantesimi..." oninput="handleSearch()">
+        <button class="clear-btn" id="clearBtn" onclick="clearSearch()">×</button>
+    </div>
+    
+    <div class="filter-bar">
+        <button id="toggleFilter" class="btn-toggle" onclick="toggleMySpells()">I miei Incantesimi</button>
+    </div>
+    <div id="spellContainer"></div>
+</div>
+
+<div id="spellModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody"></div>
+        <button id="modalSaveBtn" class="save-btn" onclick="toggleCurrentSpell()"></button>
+    </div>
+</div>
+
+<script>
+const spells = [
+    // TRUCCHETTI (Livello 0)
+    { n: "Amicizia", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> S, M (una piccola quantità di trucco applicato al viso)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nPer la durata dell'incantesimo, hai <b>vantaggio</b> a tutte le prove di Carisma contro una creatura a tua scelta che non ti sia ostile. Quando l'incantesimo termina, la creatura si rende conto che hai usato la magia per influenzare il suo umore e diventa <b>ostile</b> nei tuoi confronti." },
+    { n: "Beffa Crudele", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nScagli un insulto intriso di magia contro una creatura che puoi vedere entro gittata. Se il bersaglio può sentirti, deve superare un <b>tiro salvezza su Saggezza</b> o subire <b>1d4 danni psichici</b> e avere <b>svantaggio</b> al prossimo tiro per colpire prima della fine del suo prossimo turno.\nI danni aumentano di 1d4 al 5° livello (2d4), 11° livello (3d4) e 17° livello (4d4)." },
+    { n: "Colpo Accurato", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> S\n<b>Durata:</b> Concentrazione, fino a 1 round\n\nEstendi la mano e punti il dito verso un bersaglio entro gittata. La tua magia ti garantisce un breve intuito sulle difese del bersaglio. Nel tuo prossimo turno, ottieni <b>vantaggio</b> al primo tiro per colpire contro il bersaglio." },
+    { n: "Illusione Minore", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> S, M (un po' di lana)\n<b>Durata:</b> 1 minuto\n\nCrei un suono o l'immagine di un oggetto entro gittata che dura per la durata. L'illusione termina anche se la congedi con un'azione o lanci di nuovo questo incantesimo." },
+    { n: "Interdizione alle Lame", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 round\n\nEstendi la mano e tracci un sigillo di interdizione nell'aria. Fino alla fine del tuo prossimo turno, hai <b>resistenza</b> ai danni contundenti, perforanti e taglienti inflitti dagli attacchi con armi." },
+    { n: "Luce", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, M (una lucciola o del muschio fosforescente)\n<b>Durata:</b> 1 ora\n\nTocchi un oggetto che non sia più grande di 3 metri in ogni dimensione. Finché l'incantesimo non termina, l'oggetto emette <b>luce intensa</b> entro un raggio di 6 metri e <b>luce fioca</b> per altri 6 metri." },
+    { n: "Luci Danzanti", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S, M (un po' di fosforo o legno marcescente)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nCrei fino a quattro luci delle dimensioni di una torcia entro gittata, facendole apparire come torce, lanterne o sfere luminose che fluttuano nell'aria. Ogni luce emette <b>luce fioca</b> in un raggio di 3 metri." },
+    { n: "Mano Magica", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 minuto\n\nUna mano spettrale fluttuante appare in un punto a tua scelta entro gittata. La mano dura per la durata o finché non la congedi. Puoi usare la tua azione per controllare la mano e manipolare oggetti." },
+    { n: "Messaggio", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S, M (un pezzetto di filo di rame)\n<b>Durata:</b> 1 round\n\nPunti il dito verso una creatura entro gittata e sussurri un messaggio. Il bersaglio (e solo il bersaglio) sente il messaggio e può rispondere con un sussurro che solo tu puoi sentire." },
+    { n: "Prestidigitazione", l: 0, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 3 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Fino a 1 ora\n\nQuesto incantesimo è un trucchetto minore. Crei uno dei seguenti effetti magici: un effetto sensoriale innocuo, accendi o spegni una fiamma, pulisci o sporchi un oggetto, raffreddi o riscaldi materiale non vivente, fai apparire un simbolo o crei un piccolo ninnolo." },
+    { n: "Riparare", l: 0, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (due magneti)\n<b>Durata:</b> Istantanea\n\nQuesto incantesimo ripara una singola rottura o uno strappo in un oggetto toccato. Purché la rottura non sia più grande di <b>30 centimetri</b> in qualsiasi dimensione, sei in grado di ripararla senza lasciare traccia." },
+
+    // LIVELLO 1
+    { n: "Amicizia con gli Animali", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (un boccone di cibo)\n<b>Durata:</b> 24 ore\n\nConvinci una bestia che le tue intenzioni non sono ostili. Deve superare un <b>tiro salvezza su Saggezza</b> o essere <b>affascinata</b> da te per la durata." },
+    { n: "Anatema", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (una goccia di sangue)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nColpisci fino a <b>tre creature</b> con una maledizione. Ogni bersaglio deve effettuare un <b>tiro salvezza su Carisma</b>. Se lo fallisce, deve sottrarre <b>1d4</b> ai tiri per colpire e tiri salvezza." },
+    { n: "Caduta Morbida", l: 1, desc: "<b>Tempo di Lancio:</b> 1 reazione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, M (una piccola piuma)\n<b>Durata:</b> 1 minuto\n\nScegli fino a cinque creature in caduta. La velocità di discesa viene ridotta a 18 metri per round. Se atterra prima del termine, non subisce <b>danni da caduta</b>." },
+    { n: "Camuffare Sé Stesso", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 ora\n\nFai in modo che il tuo aspetto appaia diverso fino al termine dell'incantesimo. Puoi sembrare più alto o più basso di 30 cm." },
+    { n: "Charme su Persone", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 ora\n\nTenti di affascinare un umanoide. Deve effettuare un <b>tiro salvezza su Saggezza</b>. Se fallisce, è <b>affascinato</b> da te per la durata." },
+    { n: "Comprensione dei Linguaggi", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione (Rituale)\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (fuliggine e sale)\n<b>Durata:</b> 1 ora\n\nPer la durata, comprendi il significato letterale di qualsiasi linguaggio parlato o scritto." },
+    { n: "Cura Ferite", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nUna creatura che tocchi recupera <b>1d8 + modificatore caratteristica da incantatore</b> punti ferita. Non ha effetto su non morti o costrutti." },
+    { n: "Eroismo", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUna creatura consenziente è pervasa di coraggio. È <b>immune alla condizione spaventato</b> e ottiene <b>punti ferita temporanei</b> pari al modificatore da incantatore ogni turno." },
+    { n: "Identificare", l: 1, desc: "<b>Tempo di Lancio:</b> 1 minuto (Rituale)\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (una perla da 100 mo e una piuma di gufo)\n<b>Durata:</b> Istantanea\n\nApprendi le proprietà di un oggetto magico, come usarlo, se richiede sintonia e quante cariche ha." },
+    { n: "Immagine Silenziosa", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (un po' di lana)\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nCrei l'immagine di un oggetto, creatura o fenomeno visibile non più grande di un cubo di 4,5 metri. L'immagine è puramente visuale." },
+    { n: "Individuazione del Magico", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione (Rituale)\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nPercepisci la presenza della magia entro 9 metri. Puoi vedere un'aura attorno a oggetti o creature magiche e apprendere la scuola di magia." },
+    { n: "Luminescenza", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nOgni oggetto in un cubo di 6 metri viene circondato da luce. Le creature che falliscono un <b>TS Destrezza</b> sono circondate dalla luce. I tiri per colpire contro di esse hanno <b>vantaggio</b> e non possono beneficiare dell'invisibilità." },
+    { n: "Onda Tonante", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé (cubo di 4,5 metri)\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nUn'onda di forza tonante si propaga. Ogni creatura nel cubo deve effettuare un <b>TS Costituzione</b>. Se fallisce, subisce <b>2d8 danni da tuono</b> e viene spinta indietro di 3 metri." },
+    { n: "Parlare con gli Animali", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione (Rituale)\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> 10 minuti\n\nOttieni la capacità di comprendere e comunicare verbalmente con le bestie per la durata." },
+    { n: "Parola Guaritrice", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione bonus\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nUna creatura a tua scelta recupera <b>1d4 + modificatore caratteristica da incantatore</b> punti ferita." },
+    { n: "Passo Veloce", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (radice di liquirizia)\n<b>Durata:</b> 1 ora\n\nLa <b>velocità</b> della creatura toccata aumenta di 3 metri." },
+    { n: "Risata Incontenibile di Tasha", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (piccole torte e una piuma)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nIl bersaglio deve superare un <b>TS Saggezza</b> o cadere <b>prono</b> e diventare <b>incapacitato</b> dalle risate." },
+    { n: "Scritto Illusorio", l: 1, desc: "<b>Tempo di Lancio:</b> 1 minuto (Rituale)\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> S, M (inchiostro a base di piombo da 10 mo)\n<b>Durata:</b> 10 giorni\n\nScrivi su una pergamena. Per te e le creature designate la scrittura appare normale. Per gli altri appare incomprensibile." },
+    { n: "Servitore Inosservato", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione (Rituale)\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (spago e legno)\n<b>Durata:</b> 1 ora\n\nCrei una forza invisibile che esegue compiti semplici al tuo comando. Ha CA 10, 1 PF, e non può attaccare." },
+    { n: "Sonno", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 27 metri\n<b>Componenti:</b> V, S, M (sabbia fine, petali di rosa o un grillo)\n<b>Durata:</b> 1 minuto\n\nTira <b>5d8</b>; il totale determina quanti PF di creature questo incantesimo può addormentare. Le creature sono influenzate in ordine crescente di PF." },
+    { n: "Sussurri Dissonanti", l: 1, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nSussurri una melodia discordante. Il bersaglio deve effettuare un <b>TS Saggezza</b>. Se fallisce, subisce <b>3d6 danni psichici</b> e deve usare la reazione per allontanarsi da te." },
+
+    // LIVELLO 2
+    { n: "Allucinazione di Forza", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (lana e giada da 10 mo)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nCrei un'illusione radicata nella mente di una creatura. Deve effettuare un <b>TS Intelligenza</b> o percepire un oggetto o creatura phantasmal a tua scelta." },
+    { n: "Animale Messaggero", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione (Rituale)\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (un boccone di cibo)\n<b>Durata:</b> 24 ore\n\nUtilizzi un animale Minuscolo per consegnare un messaggio di 25 parole a una destinazione che hai visitato." },
+    { n: "Blocca Persone", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (un pezzo di ferro)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUn umanoide deve superare un <b>TS Saggezza</b> o essere <b>paralizzato</b> per la durata. Può ripetere il TS alla fine di ogni turno." },
+    { n: "Bocca Magica", l: 2, desc: "<b>Tempo di Lancio:</b> 1 minuto (Rituale)\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (favo e polvere di giada da 10 mo)\n<b>Durata:</b> Fino a quando dissolto\n\nImponi un messaggio di 25 parole a un oggetto che viene pronunciato quando si verifica una condizione di innesco." },
+    { n: "Calmare Emozioni", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nSopprimi le forti emozioni in un gruppo. Ogni umanoide in una sfera di 6 metri deve effettuare un <b>TS Carisma</b>." },
+    { n: "Caratteristica Potenziata", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (pelo o piume)\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nConferisci un potenziamento: Resistenza dell'Orso, Forza del Toro, Grazia del Gatto, Splendore dell'Aquila, Astuzia della Volpe, o Saggezza del Gufo." },
+    { n: "Cecità/Sordità", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V\n<b>Durata:</b> 1 minuto\n\nIl bersaglio deve effettuare un <b>TS Costituzione</b>. Se fallisce, è <b>accecato</b> o <b>assordato</b> per la durata." },
+    { n: "Corona di Follia", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUn umanoide deve superare un <b>TS Saggezza</b> o essere <b>affascinato</b>. Deve usare la sua azione per attaccare in mischia una creatura a tua scelta." },
+    { n: "Estasiare", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 minuto\n\nIntrecci una melodia ipnotica. I bersagli che falliscono un <b>TS Saggezza</b> sono <b>affascinati</b>, <b>incapacitati</b> e hanno velocità 0." },
+    { n: "Frantumare", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (una scheggia di mica)\n<b>Durata:</b> Istantanea\n\nUn suono improvviso rimbomba. Ogni creatura in una sfera di 3 metri deve effettuare un <b>TS Costituzione</b> o subire <b>3d8 danni da tuono</b>." },
+    { n: "Immobilizza Mostri", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 27 metri\n<b>Componenti:</b> V, S, M (una piccola sbarra di ferro dritta)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nIl bersaglio deve superare un <b>TS Saggezza</b> o essere <b>paralizzato</b> per la durata. Può ripetere il TS alla fine di ogni turno." },
+    { n: "Individuazione dei Pensieri", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (una moneta di rame)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nPuoi leggere i pensieri superficiali delle creature entro 9 metri. Un <b>TS Saggezza</b> può bloccarti." },
+    { n: "Invisibilità", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (un ciglio intrappolato nella gomma arabica)\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nUna creatura che tocchi diventa <b>invisibile</b>. L'effetto termina se attacca o lancia un incantesimo." },
+    { n: "Localizza Oggetto", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (una forchetta diapason)\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nPercepisci la direzione verso un oggetto specifico o il tipo di oggetto più vicino entro 300 metri." },
+    { n: "Nube di Pugnali", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (una scheggia di vetro)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nRiempi l'aria con lame rotanti in un cubo di 1,5 metri. Ogni creatura che entra o inizia il turno lì subisce <b>4d4 danni taglienti</b>." },
+    { n: "Ristorare Inferiore", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nTermini una malattia o una condizione (accecato, assordato, paralizzato, avvelenato) che affligge il bersaglio." },
+    { n: "Silenzio", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione (Rituale)\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nCrei una sfera di silenzio di 6 metri di raggio. Nessun suono può essere creato o passare attraverso. Le creature sono <b>immuni ai danni da tuono</b>." },
+    { n: "Suggestione", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, M (lingua di serpente e favo o goccia d'olio)\n<b>Durata:</b> Concentrazione, fino a 8 ore\n\nSuggerisci un corso d'azione a una creatura che può sentirti. Deve effettuare un <b>TS Saggezza</b> o seguire la suggestione." },
+    { n: "Vedere l'Invisibile", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (pizzico di talco e polvere d'argento)\n<b>Durata:</b> 1 ora\n\nPuoi vedere creature e oggetti <b>invisibili</b> come se fossero visibili, e nel Piano Etereo." },
+    { n: "Zona di Verità", l: 2, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> 10 minuti\n\nCrei una zona magica in una sfera di 4,5 metri. Chi fallisce un <b>TS Carisma</b> non può mentire deliberatamente." },
+
+    // LIVELLO 3
+    { n: "Charme sui Mostri", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 ora\n\nTenti di affascinare una creatura. Deve effettuare un <b>TS Saggezza</b>. Se fallisce, è <b>affascinata</b> da te." },
+    { n: "Chiaroudienza/Chiaroveggenza", l: 3, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> 1,5 km\n<b>Componenti:</b> V, S, M (focus da 100 mo)\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nCrei un sensore invisibile in un luogo familiare. Puoi vedere o sentire attraverso di esso." },
+    { n: "Comunicare con i Morti", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 3 metri\n<b>Componenti:</b> V, S, M (incenso bruciato)\n<b>Durata:</b> 10 minuti\n\nPoni fino a cinque domande a un cadavere. Risponde con brevi frasi criptiche." },
+    { n: "Comunicare con le Piante", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé (raggio 9 metri)\n<b>Componenti:</b> V, S\n<b>Durata:</b> 10 minuti\n\nPuoi comunicare con le piante entro 9 metri. Possono eseguire semplici compiti." },
+    { n: "Crescita Vegetale", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione o 8 ore\n<b>Gittata:</b> 45 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nLe piante in un raggio di 30 metri crescono rigogliosamente. L'area diventa terreno difficile o aumenta la produttività per un anno." },
+    { n: "Dissolvi Magie", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nTermini incantesimi di 3° livello o inferiore. Per livelli superiori, effettui una prova di caratteristica da incantatore." },
+    { n: "Glifo di Interdizione", l: 3, desc: "<b>Tempo di Lancio:</b> 1 ora\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (incenso e polvere di diamante da 200 mo)\n<b>Durata:</b> Fino a quando dissolto o innescato\n\nInscrivi un glifo che si attiva quando viene calpestato. Può esplodere (5d8 danni) o lanciare un incantesimo." },
+    { n: "Immagine Maggiore", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S, M (lana)\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nCrei l'immagine di un oggetto o creatura fino a un cubo di 6 metri, con suoni, odori e temperatura." },
+    { n: "Inviare", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Illimitata\n<b>Componenti:</b> V, S, M (filo di rame)\n<b>Durata:</b> 1 round\n\nInvii un messaggio di 25 parole a una creatura a te familiare. Il bersaglio riconosce te come mittente e può rispondere." },
+    { n: "Ipnosi", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> S, M (una luce brillante o un oggetto decorativo)\n<b>Durata:</b> Concentrazione, fino a 2 round\n\nIl bersaglio che fallisce un <b>TS Saggezza</b> è <b>affascinato</b> e <b>incapacitato</b>." },
+    { n: "Linguaggi", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, M (un piccolo modello di ziggurat)\n<b>Durata:</b> 1 ora\n\nConferisci la capacità di comprendere qualsiasi linguaggio parlato e di parlare in modo comprensibile a chi ti ascolta." },
+    { n: "Malocchio", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nPer la durata, puoi usare un'azione per causare effetti come assonnato, nausea, terrore o altro su chi ti guarda." },
+    { n: "Nonindividuazione", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (polvere di diamante da 25 mo)\n<b>Durata:</b> 8 ore\n\nIl bersaglio non può essere individuato dalla magia di divinazione." },
+    { n: "Parlare con gli Animali", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> 10 minuti\n\nOttieni la capacità di comprendere e comunicare verbalmente con le bestie." },
+    { n: "Paura", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé (cono di 9 metri)\n<b>Componenti:</b> V, S, M (piuma bianca o cuore di gallina)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nOgni creatura nel cono deve superare un <b>TS Saggezza</b> o essere <b>spaventata</b> e lasciare cadere ciò che tiene." },
+    { n: "Rimuovi Maledizione", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nTermini tutte le maledizioni che affliggono una creatura o un oggetto." },
+    { n: "Scena Allucinatoria", l: 3, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> 90 metri\n<b>Componenti:</b> V, S, M (pietra, ramoscello, foglia)\n<b>Durata:</b> 24 ore\n\nCrei un'illusione di terreno, strutture, suoni, odori in un cubo fino a 45 metri per lato." },
+    { n: "Vincolo Planare", l: 3, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (un gioiello da 1.000 mo)\n<b>Durata:</b> 24 ore\n\nTenti di legare a te un celestiale, elementale, folletto o immondo. Deve effettuare un <b>TS Carisma</b>." },
+
+    // LIVELLO 4
+    { n: "Charme su Mostro Maggiore", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> 1 ora\n\nUna creatura deve effettuare un <b>TS Saggezza</b>. Se fallisce, è <b>affascinata</b> per la durata." },
+    { n: "Compulsione", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nChi fallisce un <b>TS Saggezza</b> deve usare il suo movimento per dirigersi nella direzione che specifichi." },
+    { n: "Confusione", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 27 metri\n<b>Componenti:</b> V, S, M (tre gusci di noce)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nOgni creatura in una sfera di 3 metri che fallisce un <b>TS Saggezza</b> è confusa e agisce casualmente." },
+    { n: "Libertà di Movimento", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (striscia di cuoio)\n<b>Durata:</b> 1 ora\n\nIl bersaglio ignora il terreno difficile, non può essere paralizzato o trattenuto, e può sfuggire automaticamente da vincoli non magici." },
+    { n: "Localizza Creatura", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (pelo di segugio)\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nPercepisci la direzione verso la creatura specifica più vicina entro 300 metri." },
+    { n: "Metamorfosi", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (bozzolo di bruco)\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nTrasformi una creatura in una nuova forma bestiale. Il bersaglio assume le statistiche della bestia." },
+    { n: "Porta Dimensionale", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 150 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nTi teletrasporti in un punto che puoi visualizzare o descrivere. Puoi portare un'altra creatura consenziente." },
+    { n: "Scudo di Fuoco", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (fosforo)\n<b>Durata:</b> 10 minuti\n\nFiamme sottili ti avvolgono. Scegli scudo caldo (resistenza al freddo, 2d8 danni da fuoco) o scudo freddo (resistenza al fuoco, 2d8 danni da freddo)." },
+    { n: "Sfera Resiliente di Otiluke", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (cristallo emisferico e sfera di vetro)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUna sfera di forza luccicante circonda una creatura. Nulla può passare attraverso." },
+    { n: "Invisibilità Superiore", l: 4, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUna creatura diventa <b>invisibile</b> per la durata. L'invisibilità non termina se attacca o lancia incantesimi." },
+
+    // LIVELLO 5
+    { n: "Animare Oggetti", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nGli oggetti prendono vita e attaccano i nemici che designi. Puoi animare fino a dieci oggetti non magici." },
+    { n: "Circolo di Teletrasporto", l: 5, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> 3 metri\n<b>Componenti:</b> V, M (gessi e inchiostri rari da 50 mo)\n<b>Durata:</b> 1 round\n\nDisegni un cerchio che ti trasporta in un altro cerchio permanente di cui conosci la sequenza dei sigilli." },
+    { n: "Costrizione", l: 5, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (corda benedetta o catene d'argento)\n<b>Durata:</b> 24 ore\n\nLeghi a te un celestiale, elementale, folletto o immondo con una costrizione magica." },
+    { n: "Creazione", l: 5, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (un pezzetto del materiale)\n<b>Durata:</b> Speciale\n\nEvochi un oggetto non vivente di materia vegetale o minerale. La durata dipende dal materiale." },
+    { n: "Cura Ferite di Massa", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nFino a sei creature recuperano <b>3d8 + modificatore caratteristica da incantatore</b> punti ferita." },
+    { n: "Dominare Persone", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUn umanoide che fallisce un <b>TS Saggezza</b> è <b>affascinato</b>. Hai un collegamento telepatico con esso." },
+    { n: "Evoca Celestiale", l: 5, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> 27 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nEvochi un celestiale con GS 4 o inferiore che ti obbedisce." },
+    { n: "Immobilizza Mostri", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 27 metri\n<b>Componenti:</b> V, S, M (un pezzetto di ferro)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nIl bersaglio deve superare un <b>TS Saggezza</b> o essere <b>paralizzato</b>. Ripete il TS alla fine di ogni turno." },
+    { n: "Legenda Narrata", l: 5, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (incenso, avorio e strisce)\n<b>Durata:</b> Istantanea\n\nNomini o descrivi una persona, luogo o oggetto. Ottieni una breve sintesi delle sue leggende più significative." },
+    { n: "Miraggio", l: 5, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> Vista\n<b>Componenti:</b> V, S\n<b>Durata:</b> 10 giorni\n\nFai apparire un terreno come un altro tipo. L'illusione include sensazioni uditive, visive, tattili e olfattive." },
+    { n: "Modificare Memoria", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nUn <b>TS Saggezza</b> fallito ti permette di alterare i ricordi delle ultime 24 ore del bersaglio." },
+    { n: "Reincarnazione", l: 5, desc: "<b>Tempo di Lancio:</b> 1 ora\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (oli e unguenti rari da 1.000 mo)\n<b>Durata:</b> Istantanea\n\nRiporti in vita un umanoide morto da non più di 10 giorni in un nuovo corpo." },
+    { n: "Rianimare Morti", l: 5, desc: "<b>Tempo di Lancio:</b> 1 ora\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (diamante da 500 mo)\n<b>Durata:</b> Istantanea\n\nRiporti in vita una creatura morta da non più di 10 giorni con 1 PF." },
+    { n: "Ristorare Superiore", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nRiduci l'esaurimento di un livello, o termini affascinamento, pietrificazione, maledizione o riduzione di punteggi." },
+    { n: "Risveglio", l: 5, desc: "<b>Tempo di Lancio:</b> 8 ore\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (agata da 1.000 mo)\n<b>Durata:</b> Istantanea\n\nConferisci Intelligenza 10 a una bestia o pianta. Ottiene la capacità di parlare un linguaggio che conosci." },
+    { n: "Scrutare", l: 5, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (focus da 1.000 mo)\n<b>Durata:</b> Concentrazione, fino a 10 minuti\n\nPuoi vedere e sentire una creatura sullo stesso piano. Deve effettuare un <b>TS Saggezza</b>." },
+    { n: "Sembrare", l: 5, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> 8 ore\n\nCambi il tuo aspetto inclusi vestiti, armatura e armi. Puoi sembrare più alto o basso di 30 cm." },
+    { n: "Sogno", l: 5, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> Speciale\n<b>Componenti:</b> V, S, M (sabbia, inchiostro, piuma)\n<b>Durata:</b> 8 ore\n\nModelli i sogni di una creatura a te nota sullo stesso piano. Le creature che non dormono non sono influenzate." },
+
+    // LIVELLO 6
+    { n: "Danza Irresistibile di Otto", l: 6, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nIl bersaglio inizia una danza scatenata. Usa tutto il movimento per ballare, ha <b>svantaggio</b> a TS Destrezza e tiri per colpire." },
+    { n: "Illusione Programmata", l: 6, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 36 metri\n<b>Componenti:</b> V, S, M (lana e polvere di giada da 25 mo)\n<b>Durata:</b> Fino a quando dissolto\n\nCrei un'illusione fino a un cubo di 9 metri che si attiva quando si verifica una condizione specifica." },
+    { n: "Scopri il Percorso", l: 6, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S, M (strumenti divinatori da 100 mo e un oggetto dal luogo)\n<b>Durata:</b> Concentrazione, fino a 1 giorno\n\nTrovi il percorso più breve verso una destinazione fissa e familiare sullo stesso piano." },
+    { n: "Sguardo Penetrante", l: 6, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (unguento da 25 mo)\n<b>Durata:</b> 1 ora\n\nConferisci <b>visione del vero</b> entro 36 metri: vedi nell'oscurità magica, nota porte segrete, vede invisibilità e Piano Etereo." },
+    { n: "Suggestione di Massa", l: 6, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, M (lingua di serpente e favo)\n<b>Durata:</b> 24 ore\n\nSuggerisci un corso d'azione a fino a dodici creature che possono sentirti." },
+    { n: "Vigilanza e Interdizione", l: 6, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (incenso, zolfo, olio, corda, sangue di umber hulk, bastone d'argento da 10 mo)\n<b>Durata:</b> 24 ore\n\nCrei un'interdizione che protegge fino a 225 metri quadrati con vari effetti protettivi." },
+    { n: "Visione del Vero", l: 6, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (unguento da 25 mo)\n<b>Durata:</b> 1 ora\n\nConferisci <b>visione del vero</b> entro 36 metri: vede le cose come sono, note porte segrete, invisibilità e Piano Etereo." },
+
+    // LIVELLO 7
+    { n: "Forma Eterea", l: 7, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> Fino a 8 ore\n\nEntri nel Confine Etereo. Puoi muoverti in qualsiasi direzione. Vedi il piano materiale come grigio entro 18 metri." },
+    { n: "Gabbia di Forza", l: 7, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 30 metri\n<b>Componenti:</b> V, S, M (polvere di rubino da 1.500 mo)\n<b>Durata:</b> 1 ora\n\nCrei una prigione cubica invisibile di forza fino a 6 metri di lato. Può essere una gabbia o una scatola solida." },
+    { n: "Immagine Proiettata", l: 7, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 750 km\n<b>Componenti:</b> V, S, M (replica di te da 5 mo)\n<b>Durata:</b> Concentrazione, fino a 1 giorno\n\nCrei una copia illusoria di te in un luogo che hai visto. Ha lo stesso aspetto e suono, ma è intangibile." },
+    { n: "Miraggio Arcano", l: 7, desc: "<b>Tempo di Lancio:</b> 10 minuti\n<b>Gittata:</b> Vista\n<b>Componenti:</b> V, S\n<b>Durata:</b> 10 giorni\n\nFai apparire un terreno fino a 1,6 km² come un altro tipo, completo di suono, odore e sensazione." },
+    { n: "Reggia Meravigliosa di Mordenkainen", l: 7, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> 90 metri\n<b>Componenti:</b> V, S, M (portale d'avorio, marmo, cucchiaio d'argento, totale 15 mo)\n<b>Durata:</b> 24 ore\n\nEvochi una dimora extradimensionale con 100 servitori spettrali e banchetto." },
+    { n: "Resurrezione", l: 7, desc: "<b>Tempo di Lancio:</b> 1 ora\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (diamante da 1.000 mo)\n<b>Durata:</b> Istantanea\n\nRiporti in vita una creatura morta da non più di un secolo con tutti i PF." },
+    { n: "Rigenerazione", l: 7, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (ruota da preghiera e acqua santa)\n<b>Durata:</b> 1 ora\n\nIl bersaglio recupera <b>4d8 + 15 PF</b>, poi 1 PF ogni turno. Gli arti mancanti ricrescono dopo 2 minuti." },
+    { n: "Simbolo", l: 7, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (mercurio, fosforo, polvere di diamante da 1.000 mo)\n<b>Durata:</b> Fino attivato o dissolto\n\nIncidi un glifo che quando attivato causa: Morte (10d10 necrotici), Paura, Disperazione, Demenza, Sonno, Stordimento o Dolore." },
+    { n: "Spada di Mordenkainen", l: 7, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S, M (spada di platino in miniatura da 250 mo)\n<b>Durata:</b> Concentrazione, fino a 1 minuto\n\nCrei una spada di forza fluttuante. Effettui attacchi in mischia che infliggono <b>3d10 danni da forza</b>." },
+    { n: "Teletrasporto", l: 7, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 3 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nTrasporti te e fino a otto creature consenzienti o un oggetto a una destinazione." },
+
+    // LIVELLO 8
+    { n: "Dominare Mostri", l: 8, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nUna creatura che fallisce un <b>TS Saggezza</b> è <b>affascinata</b>. Hai un collegamento telepatico con essa." },
+    { n: "Loquacità", l: 8, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V\n<b>Durata:</b> 1 ora\n\nPuoi sostituire qualsiasi prova di Carisma con un 15. La magia indica sempre che stai dicendo la verità." },
+    { n: "Parola del Potere Stordire", l: 8, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nSe il bersaglio ha 150 PF o meno, è <b>stordito</b>. Effettua un <b>TS Costituzione</b> alla fine di ogni turno per terminare l'effetto." },
+    { n: "Regressione Mentale", l: 8, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 45 metri\n<b>Componenti:</b> V, S, M (sfere d'argilla, cristallo, vetro o minerale)\n<b>Durata:</b> Istantanea\n\nIl bersaglio subisce <b>4d6 danni psichici</b> ed effettua un <b>TS Intelligenza</b> per evitare effetti devastanti sul suo intelletto." },
+    { n: "Vuoto Mentale", l: 8, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Sé\n<b>Componenti:</b> V, S\n<b>Durata:</b> Concentrazione, fino a 24 ore\n\nSei immune ai danni psichici, lettura dei pensieri, divinazione, affascinamento. Blocca anche incantesimi di desiderio." },
+
+    // LIVELLO 9
+    { n: "Metamorfosi Pura", l: 9, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 9 metri\n<b>Componenti:</b> V, S, M (mercurio, gomma arabica, fumo)\n<b>Durata:</b> Concentrazione, fino a 1 ora\n\nTrasformi una creatura in un'altra creatura, o un oggetto in una creatura. La trasformazione è completa." },
+    { n: "Parola del Potere Guarire", l: 9, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S\n<b>Durata:</b> Istantanea\n\nIl bersaglio recupera tutti i PF. Termina affascinamento, paura, paralisi, stordimento. Può alzarsi se prono." },
+    { n: "Parola del Potere Uccidere", l: 9, desc: "<b>Tempo di Lancio:</b> 1 azione\n<b>Gittata:</b> 18 metri\n<b>Componenti:</b> V\n<b>Durata:</b> Istantanea\n\nSe il bersaglio ha 100 PF o meno, <b>muore</b> istantaneamente." },
+    { n: "Previsione", l: 9, desc: "<b>Tempo di Lancio:</b> 1 minuto\n<b>Gittata:</b> Contatto\n<b>Componenti:</b> V, S, M (piuma di colibrì)\n<b>Durata:</b> 8 ore\n\nIl bersaglio non può essere sorpreso e ha <b>vantaggio</b> a tiri per colpire, prove e TS. Gli altri hanno <b>svantaggio</b> contro di esso." }
+];
+
+const levelNames = ["Trucchetti", "1° Livello", "2° Livello", "3° Livello", "4° Livello", "5° Livello", "6° Livello", "7° Livello", "8° Livello", "9° Livello"];
+
+let savedSpells = JSON.parse(localStorage.getItem('bardSavedSpells')) || [];
+let showOnlyMySpells = false;
+let currentSpell = null;
+let searchQuery = '';
+
+function isSpellSaved(spellName) {
+    return savedSpells.includes(spellName);
+}
+
+function saveSpell(spellName) {
+    if (!savedSpells.includes(spellName)) {
+        savedSpells.push(spellName);
+        localStorage.setItem('bardSavedSpells', JSON.stringify(savedSpells));
+    }
+}
+
+function removeSpell(spellName) {
+    savedSpells = savedSpells.filter(s => s !== spellName);
+    localStorage.setItem('bardSavedSpells', JSON.stringify(savedSpells));
+}
+
+function toggleSpell(event, spell) {
+    event.stopPropagation();
+    const wasSaved = isSpellSaved(spell.n);
+    if (wasSaved) {
+        removeSpell(spell.n);
+    } else {
+        saveSpell(spell.n);
+    }
+    if (showOnlyMySpells) {
+        renderSpells();
+    } else {
+        const card = event.target.closest('.spell-card');
+        const checkMark = event.target;
+        if (card && checkMark) {
+            if (wasSaved) {
+                card.classList.remove('saved');
+                checkMark.textContent = '';
+            } else {
+                card.classList.add('saved');
+                checkMark.textContent = '✓';
+            }
+        }
+    }
+}
+
+function toggleCurrentSpell() {
+    if (!currentSpell) return;
+    const wasSaved = isSpellSaved(currentSpell.n);
+    if (wasSaved) {
+        removeSpell(currentSpell.n);
+    } else {
+        saveSpell(currentSpell.n);
+    }
+    updateModalSaveButton();
+    renderSpells();
+}
+
+function updateModalSaveButton() {
+    const btn = document.getElementById('modalSaveBtn');
+    if (currentSpell && btn) {
+        btn.textContent = isSpellSaved(currentSpell.n) ? 'Rimuovi dai miei incantesimi' : 'Aggiungi ai miei incantesimi';
+    }
+}
+
+function toggleMySpells() {
+    showOnlyMySpells = !showOnlyMySpells;
+    const btn = document.getElementById('toggleFilter');
+    btn.textContent = showOnlyMySpells ? 'Tutti gli Incantesimi' : 'I miei Incantesimi';
+    btn.classList.toggle('active', showOnlyMySpells);
+    renderSpells();
+}
+
+function openModal(spell) {
+    currentSpell = spell;
+    document.getElementById('modalTitle').innerHTML = (spell.c ? '⚔️ ' : '') + spell.n;
+    document.getElementById('modalBody').innerHTML = spell.desc.replace(/\n/g, '<br>');
+    updateModalSaveButton();
+    document.getElementById('spellModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('spellModal').style.display = 'none';
+    currentSpell = null;
+}
+
+function toggleLevel(header) {
+    const content = header.nextElementSibling;
+    if (content) {
+        const isCollapsed = content.classList.contains('collapsed');
+        if (isCollapsed) {
+            content.classList.remove('collapsed');
+            content.style.maxHeight = content.scrollHeight + 'px';
+            header.classList.remove('collapsed');
+        } else {
+            content.classList.add('collapsed');
+            content.style.maxHeight = '0';
+            header.classList.add('collapsed');
+        }
+    }
+}
+
+function handleSearch() {
+    searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+    const clearBtn = document.getElementById('clearBtn');
+    clearBtn.classList.toggle('visible', searchQuery.length > 0);
+    renderSpells();
+}
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    searchQuery = '';
+    document.getElementById('clearBtn').classList.remove('visible');
+    renderSpells();
+}
+
+function createSpellCard(spell) {
+    const card = document.createElement('div');
+    const isSaved = isSpellSaved(spell.n);
+    card.className = 'spell-card' + (spell.c ? ' college' : '') + (isSaved ? ' saved' : '');
+    
+    const spellName = document.createElement('span');
+    spellName.textContent = spell.c ? `⚔️ ${spell.n}` : spell.n;
+    
+    const checkMark = document.createElement('div');
+    checkMark.className = 'check-mark';
+    if (isSaved) {
+        checkMark.textContent = '✓';
+    }
+    checkMark.onclick = (e) => toggleSpell(e, spell);
+    
+    card.appendChild(spellName);
+    card.appendChild(checkMark);
+    card.onclick = () => openModal(spell);
+    
+    return card;
+}
+
+function renderSpells() {
+    const container = document.getElementById('spellContainer');
+    container.innerHTML = '';
+    
+    // Filter spells
+    let filteredSpells = spells;
+    if (searchQuery) {
+        filteredSpells = spells.filter(s => s.n.toLowerCase().includes(searchQuery));
+    }
+    if (showOnlyMySpells) {
+        filteredSpells = filteredSpells.filter(s => isSpellSaved(s.n));
+    }
+    
+    // Separate regular spells and college spells
+    const regularSpells = filteredSpells.filter(s => !s.c);
+    const collegeSpells = filteredSpells.filter(s => s.c);
+    
+    const levels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    let hasAnySpells = false;
+    
+    // Render regular spells by level
+    levels.forEach(lvl => {
+        const levelSpells = regularSpells.filter(s => s.l === lvl);
+        if (levelSpells.length > 0) {
+            hasAnySpells = true;
+            
+            const section = document.createElement('div');
+            section.className = 'level-section';
+            
+            const header = document.createElement('div');
+            header.className = 'level-header';
+            header.innerHTML = `<span class="arrow">▼</span>${levelNames[lvl]}`;
+            header.onclick = () => toggleLevel(header);
+            
+            const content = document.createElement('div');
+            content.className = 'level-content';
+            
+            const grid = document.createElement('div');
+            grid.className = 'spell-grid';
+            
+            levelSpells.forEach(spell => {
+                const card = createSpellCard(spell);
+                grid.appendChild(card);
+            });
+            
+            content.appendChild(grid);
+            section.appendChild(header);
+            section.appendChild(content);
+            container.appendChild(section);
+            
+            content.style.maxHeight = content.scrollHeight + 'px';
+        }
+    });
+    
+    // Render College of Valor spells
+    if (collegeSpells.length > 0) {
+        hasAnySpells = true;
+        
+        const section = document.createElement('div');
+        section.className = 'level-section';
+        
+        const header = document.createElement('div');
+        header.className = 'level-header college';
+        header.innerHTML = `<span class="arrow">▼</span>⚔️ Collegio del Valore`;
+        header.onclick = () => toggleLevel(header);
+        
+        const content = document.createElement('div');
+        content.className = 'level-content';
+        
+        const grid = document.createElement('div');
+        grid.className = 'spell-grid';
+        
+        collegeSpells.forEach(spell => {
+            const card = createSpellCard(spell);
+            grid.appendChild(card);
+        });
+        
+        content.appendChild(grid);
+        section.appendChild(header);
+        section.appendChild(content);
+        container.appendChild(section);
+        
+        content.style.maxHeight = content.scrollHeight + 'px';
+    }
+    
+    if (!hasAnySpells) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.className = 'empty-message';
+        emptyMsg.innerHTML = showOnlyMySpells ? '<p>Nessun incantesimo salvato.</p>' : '<p>Nessun incantesimo trovato.</p>';
+        container.appendChild(emptyMsg);
+    }
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('spellModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+    renderSpells();
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('Service Worker Registrato'))
+    .catch(err => console.log('Errore Service Worker:', err));
+}
+</script>
+
+</body>
+</html>
